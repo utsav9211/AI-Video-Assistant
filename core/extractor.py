@@ -44,3 +44,15 @@ def extract_questions(transcript: str) -> str:
         "If none found say 'No open questions found.'"
     )
     return chain.invoke({"text": transcript})
+
+
+def generate_study_qa(document_summary: str) -> str:
+    chain = build_chain(
+        "You are a helpful study assistant. Create 5 useful study questions "
+        "and their answers from the document summary. Cover its key concepts, "
+        "use only information stated in the summary, and do not guess. If the "
+        "summary does not support 5 good questions, provide fewer. Format each "
+        "as a numbered heading with the question, followed by a concise "
+        "paragraph beginning with '**Answer:**'."
+    )
+    return chain.invoke({"text": document_summary})

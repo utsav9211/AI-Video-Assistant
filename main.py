@@ -6,7 +6,12 @@ from core.transcriber import transcribe_all_segments
 from core.segments import segments_to_text
 from core.documents import is_document, load_document, pages_to_text
 from core.summarizer import summarize, generate_title
-from core.extractor import extract_action_items, extract_key_decisions, extract_questions
+from core.extractor import (
+    extract_action_items,
+    extract_key_decisions,
+    extract_questions,
+    generate_study_qa,
+)
 from core.vector_store import make_video_id
 from core.rag_engine import build_rag_chain, ask_question
 
@@ -40,12 +45,14 @@ def run_pipeline(source: str = None, language: str = "english", documents: list 
     if not source:
         text = pages_to_text(pages)
         print(f"Extracted {len(pages)} page(s)/slide(s) from {len(doc_paths)} document(s).")
+        summary = summarize(text, "document")
 
         return {
             "mode": "document",
             "title": generate_title(text, "document"),
             "transcript": text,
-            "summary": summarize(text, "document"),
+            "summary": summary,
+            "study_qa": generate_study_qa(summary),
             # Action items / decisions / open questions only make sense for meetings.
             "action_items": "",
             "key_decisions": "",
@@ -109,6 +116,8 @@ if __name__ == "__main__":
     print("\n" + "=" * 60)
     print(f"📌 Title: {result['title']}")
     print(f"\n📋 Summary:\n{result['summary']}")
+    if result.get("study_qa"):
+        print(f"\n📚 Study Q&A:\n{result['study_qa']}")
     if result["action_items"]:
         print(f"\n✅ Action Items:\n{result['action_items']}")
     if result["key_decisions"]:

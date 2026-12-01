@@ -327,6 +327,7 @@ if state.result:
     actions = result.get("action_items", "")
     decisions = result.get("key_decisions", "")
     questions = result.get("open_questions", "")
+    study_qa = result.get("study_qa", "")
 
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Document text" if is_doc_only else "Transcript",
@@ -349,7 +350,8 @@ if state.result:
     tabs = st.tabs(
         ["📄 Summary", "📝 Document text" if is_doc_only else "📝 Transcript",
          "✅ Actions", "🎯 Decisions",
-         "❓ Questions", "💬 Chat", "⬇️ Export"]
+         "❓ Study Q&A" if is_doc_only else "❓ Questions",
+         "💬 Chat", "⬇️ Export"]
     )
 
     with tabs[0]:
@@ -373,7 +375,10 @@ if state.result:
         st.markdown(decisions_md)
 
     with tabs[4]:
-        st.markdown(questions_md)
+        st.markdown(
+            (study_qa or "_No study questions generated._")
+            if is_doc_only else questions_md
+        )
 
     with tabs[5]:
         for msg in state.chat_history:
@@ -437,6 +442,7 @@ if state.result:
                 combined = (
                     f"# {result.get('title', 'Untitled')}\n\n"
                     f"## Summary\n{summary}\n\n"
+                    f"## Study Q&A\n{study_qa}\n\n"
                     f"## Document text\n{transcript_with_times}\n"
                 )
             elif pages:
